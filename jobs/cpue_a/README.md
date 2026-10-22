@@ -12,22 +12,14 @@ Estimate annual CPUE with a quasipoisson GLM adjusting for year and cell–quart
 
 Use a log(hooks / 1000) offset. Predict each supported stratum at 1,000 hooks and average on the response scale with equal fixed weights; divide by the first-year mean. The existing 1,200-hook filter excludes no public rows and is hidden in the public-data app. Synthetic fixtures retain the vessel-effect Poisson example.
 
-From the repository root, run this job and prepare any required inputs:
+Supply this job's saved upstream results in a context JSON, then run from the repository root:
 
 ```sh
-make job JOB=cpue_a
+make run JOB=cpue_a CONTEXT=/absolute/context.json OUT=/absolute/result
 ```
 
-[run.R](run.R) is the entry point. It receives the coordinator’s named
-`context` and uses the recorded shared libraries; a copied script is not standalone.
-See the [job guide](../README.md#run-and-inspect-a-job) for container and output options.
-
-| Saved file | Contents |
-| --- | --- |
-| `runs/cpue_a/output.json` | annual indices, absolute CPUE, prediction support and model checks |
-| `runs/cpue_a/report.html` | result page from [shared renderer](../../workflow/reports.py) |
-| `runs/cpue_a/record.json` | producing inputs, settings, exact code and software |
-
-**Used by:** [Compare CPUE results (`cpue_summary`)](../cpue_summary/README.md), [Prepare inputs A (`prepare_a`)](../prepare_a/README.md).
+[run.R](run.R) defines `calculate(context)`; the component adapter loads its local R
+library and writes `response.json` with `result` and `effects`. See the
+[job guide](../README.md) for context fields, runtime selection and saved-result rendering.
 
 [Saved report](https://kyuhank.github.io/fisheries-workflow-demo/example/cpue_a/report.html) · [Run record](https://kyuhank.github.io/fisheries-workflow-demo/example/cpue_a/record.json)

@@ -19,10 +19,22 @@ the prediction grid, weights and model checks. Quarter effects partly confound
 spatial differences on this support. Released zeros are retained when
 supplied. An effort filter fails if it removes an entire year or stratum.
 
-Run [CPUE A](jobs/cpue_a/run.R) and [CPUE B](jobs/cpue_b/run.R) through the
-coordinator in the declared container. These aggregate indices describe the selected fleet and
-released strata. The example supplies no confidence intervals or official stock
-assessment advice.
+Run a supplied context with host R (jsonlite), Make and Docker:
+
+```sh
+make runtime JOB=cpue_a
+make run JOB=cpue_a CONTEXT="$PWD/examples/context.json" OUT=/absolute/new-result
+```
+
+The repository's Makefile launches the job in its selected image. Numerical code is
+in [R/cpue.R](R/cpue.R) and [jobs/](jobs/README.md). `response.json` contains the
+result and declared workflow effects; runtime and execution JSON files identify
+the image and software actually used. See the [job guide](jobs/README.md) for
+input fields and rendering saved results. The small synthetic example illustrates
+the adapter interface; use recorded upstream outputs for an actual workflow.
+
+These aggregate indices describe the selected fleet and released strata. The example
+supplies no confidence intervals or official stock assessment advice.
 
 The code originated in `kyuhank/fisheries-workflow-demo` commit
 `b6dc067d5346d3809edf0ad66a0f6c7e7d07ce93`; this version adds the public-data

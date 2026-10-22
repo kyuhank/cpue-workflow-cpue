@@ -10,22 +10,14 @@ Render the saved CPUE comparison as a Quarto report. The report reads the result
 
 **Settings:** No job-specific settings (`{}`).
 
-From the repository root, run this job and prepare any required inputs:
+Supply this job's saved upstream results in a context JSON, then run from the repository root:
 
 ```sh
-make job JOB=cpue_report
+make run JOB=cpue_report CONTEXT=/absolute/context.json OUT=/absolute/result
 ```
 
-[run.R](run.R) is the entry point. It receives the coordinator’s named
-`context` and uses the recorded shared libraries; a copied script is not standalone.
-See the [job guide](../README.md#run-and-inspect-a-job) for container and output options.
-
-| Saved file | Contents |
-| --- | --- |
-| `runs/cpue_report/output.json` | saved calculation result |
-| `runs/cpue_report/report.html` | result page from [report.qmd](report.qmd) |
-| `runs/cpue_report/record.json` | producing inputs, settings, exact code and software |
-
-**Used by:** None.
+[run.R](run.R) defines `calculate(context)`; the component adapter loads its local R
+library and writes `response.json` with `result` and `effects`. See the
+[job guide](../README.md) for context fields, runtime selection and saved-result rendering.
 
 [Saved report](https://kyuhank.github.io/fisheries-workflow-demo/example/cpue_report/report.html) · [Run record](https://kyuhank.github.io/fisheries-workflow-demo/example/cpue_report/record.json)

@@ -12,22 +12,14 @@ Check positive effort, non-negative released catch and unique source-row IDs.
 
 A correction replaces the submitted result and producing record. The public example does not insert an artificial error.
 
-From the repository root, run this job and prepare any required inputs:
+Supply this job's saved upstream results in a context JSON, then run from the repository root:
 
 ```sh
-make job JOB=qc
+make run JOB=qc CONTEXT=/absolute/context.json OUT=/absolute/result
 ```
 
-[run.R](run.R) is the entry point. It receives the coordinator’s named
-`context` and uses the recorded shared libraries; a copied script is not standalone.
-See the [job guide](../README.md#run-and-inspect-a-job) for container and output options.
-
-| Saved file | Contents |
-| --- | --- |
-| `runs/qc/output.json` | saved calculation result |
-| `runs/qc/report.html` | result page from [shared renderer](../../workflow/reports.py) |
-| `runs/qc/record.json` | producing inputs, settings, exact code and software |
-
-**Used by:** [Prepare and load (`database`)](../database/README.md).
+[run.R](run.R) defines `calculate(context)`; the component adapter loads its local R
+library and writes `response.json` with `result` and `effects`. See the
+[job guide](../README.md) for context fields, runtime selection and saved-result rendering.
 
 [Saved report](https://kyuhank.github.io/fisheries-workflow-demo/example/qc/report.html) · [Run record](https://kyuhank.github.io/fisheries-workflow-demo/example/qc/record.json)

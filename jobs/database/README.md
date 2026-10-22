@@ -10,23 +10,14 @@ Check the accepted records and calculate snapshot coverage in R. The coordinator
 
 **Settings:** No job-specific settings (`{}`).
 
-From the repository root, run this job and prepare any required inputs:
+Supply this job's saved upstream results in a context JSON, then run from the repository root:
 
 ```sh
-make job JOB=database
+make run JOB=database CONTEXT=/absolute/context.json OUT=/absolute/result
 ```
 
-[run.R](run.R) is the entry point. It receives the coordinator’s named
-`context` and uses the recorded shared libraries; a copied script is not standalone.
-See the [job guide](../README.md#run-and-inspect-a-job) for container and output options.
-
-| Saved file | Contents |
-| --- | --- |
-| `runs/database/output.json` | saved calculation result |
-| `runs/database/report.html` | result page from [shared renderer](../../workflow/reports.py) |
-| `runs/database/record.json` | producing inputs, settings, exact code and software |
-| `runs/database/snapshot.sqlite` | accepted fixed database snapshot |
-
-**Used by:** [Extract data (`extract`)](../extract/README.md).
+[run.R](run.R) defines `calculate(context)`; the component adapter loads its local R
+library and writes `response.json` with `result` and `effects`. See the
+[job guide](../README.md) for context fields, runtime selection and saved-result rendering.
 
 [Saved report](https://kyuhank.github.io/fisheries-workflow-demo/example/database/report.html) · [Run record](https://kyuhank.github.io/fisheries-workflow-demo/example/database/record.json)

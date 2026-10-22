@@ -1,0 +1,58 @@
+{
+  "key": "cpue_a",
+  "settings": {
+    "min_hooks_a": 0
+  },
+  "job_settings": {
+    "min_hooks_a": 0
+  },
+  "run_id": "standalone-example",
+  "parents": {
+    "extract": {
+      "sets": [
+        {
+          "set_id": "s1",
+          "year": 2020,
+          "vessel": "A",
+          "hooks": 1000,
+          "catch_n": 10
+        },
+        {
+          "set_id": "s2",
+          "year": 2020,
+          "vessel": "B",
+          "hooks": 1000,
+          "catch_n": 20
+        },
+        {
+          "set_id": "s3",
+          "year": 2021,
+          "vessel": "A",
+          "hooks": 1000,
+          "catch_n": 11
+        },
+        {
+          "set_id": "s4",
+          "year": 2021,
+          "vessel": "B",
+          "hooks": 1000,
+          "catch_n": 21
+        },
+        {
+          "set_id": "s5",
+          "year": 2022,
+          "vessel": "A",
+          "hooks": 1000,
+          "catch_n": 12
+        },
+        {
+          "set_id": "s6",
+          "year": 2022,
+          "vessel": "B",
+          "hooks": 1000,
+          "catch_n": 22
+        }
+      ]
+    }
+  }
+}

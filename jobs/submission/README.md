@@ -12,22 +12,14 @@ Select the requested years from the supplied public catch and effort records.
 
 The public input preserves released values. The invalid-effort correction cycle is retained only for synthetic fixtures.
 
-From the repository root, run this job and prepare any required inputs:
+Supply this job's saved upstream results in a context JSON, then run from the repository root:
 
 ```sh
-make job JOB=submission
+make run JOB=submission CONTEXT=/absolute/context.json OUT=/absolute/result
 ```
 
-[run.R](run.R) is the entry point. It receives the coordinator’s named
-`context` and uses the recorded shared libraries; a copied script is not standalone.
-See the [job guide](../README.md#run-and-inspect-a-job) for container and output options.
-
-| Saved file | Contents |
-| --- | --- |
-| `runs/submission/output.json` | saved calculation result |
-| `runs/submission/report.html` | result page from [shared renderer](../../workflow/reports.py) |
-| `runs/submission/record.json` | producing inputs, settings, exact code and software |
-
-**Used by:** [Quality check (`qc`)](../qc/README.md).
+[run.R](run.R) defines `calculate(context)`; the component adapter loads its local R
+library and writes `response.json` with `result` and `effects`. See the
+[job guide](../README.md) for context fields, runtime selection and saved-result rendering.
 
 [Saved report](https://kyuhank.github.io/fisheries-workflow-demo/example/submission/report.html) · [Run record](https://kyuhank.github.io/fisheries-workflow-demo/example/submission/record.json)

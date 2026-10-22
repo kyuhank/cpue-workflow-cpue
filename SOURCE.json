@@ -17,5 +17,14 @@
     "sha256": "e1072e9ffde45764666ff932fe160b9daf505908f96aa18b8abff73d8e151f3f",
     "baseline_path": "workflow/r/models.R",
     "baseline_lines": "1-65"
-  }
+  },
+  "dependencies": [
+    {
+      "path": "R/common.R",
+      "repository": "https://github.com/kyuhank/fisheries-workflow-demo",
+      "commit": "0182140326a748a5eae848e9a1e7e568d65bc337",
+      "source_path": "workflow/r/common.R",
+      "sha256": "4befb1217f341840864249e30182819e3452c685dd30267c0f6bb7f3870b912d"
+    }
+  ]
 }
