@@ -3,7 +3,9 @@ lang: en-NZ
 keep-md: true
 format:
   html:
+    minimal: true
     embed-resources: true
+    fig-format: svg
     toc: false
     theme: none
   typst:
@@ -20,7 +22,7 @@ execute:
   warning: false
   message: false
   fig-width: 8
-  fig-height: 3.1
+  fig-height: 3.3
 ---
 
 <style>
