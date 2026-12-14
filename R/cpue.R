@@ -54,7 +54,7 @@ describe_data <- function(sets, catches) {
   result
 }
 
-cpue_public <- function(sets, stratum_effect = TRUE, min_hooks = 0) {
+cpue_public <- function(sets, stratum_effect = TRUE, min_hooks = 0, effort_creep = 0) {
   check_sets(sets)
   require_condition(length(unique(rows_values(sets, "fleet"))) == 1L,
                     "This aggregate CPUE model requires one selected fleet.")
@@ -63,6 +63,9 @@ cpue_public <- function(sets, stratum_effect = TRUE, min_hooks = 0) {
   require_condition(is.numeric(min_hooks) && length(min_hooks) == 1L &&
                       is.finite(min_hooks) && min_hooks >= 0,
                     "The effort filter must be one finite non-negative number.")
+  require_condition(is.numeric(effort_creep) && length(effort_creep) == 1L &&
+                      is.finite(effort_creep) && effort_creep >= 0 && effort_creep < 0.1,
+                    "Effort creep must be one finite rate from 0 to 0.1 per year.")
   years <- sort(unique(rows_values(sets, "year")))
   strata <- sort(unique(rows_values(sets, "stratum")))
   rows <- Filter(function(row) row$hooks >= min_hooks, sets)
@@ -74,6 +77,10 @@ cpue_public <- function(sets, stratum_effect = TRUE, min_hooks = 0) {
                      stratum = rows_values(rows, "stratum"),
                      quarter = rows_values(rows, "quarter"),
                      hooks = rows_values(rows, "hooks"), catch_n = rows_values(rows, "catch_n"))
+  # Effort creep: a hook in year y fishes like (1 + creep)^(y - first year) hooks of the
+  # first year. With creep 0 the effective effort equals the reported hooks.
+  creep_factor <- (1 + effort_creep)^(data$year - years[1])
+  if (effort_creep > 0) data$hooks <- data$hooks * creep_factor
   annual_catch <- tapply(data$catch_n, data$year, sum)
   stratum_catch <- tapply(data$catch_n, data$stratum, sum)
   require_condition(length(years) > 1L && all(annual_catch > 0) && all(stratum_catch > 0),
@@ -115,7 +122,8 @@ cpue_public <- function(sets, stratum_effect = TRUE, min_hooks = 0) {
   }, numeric(1))
   nominal <- vapply(years, function(year) {
     selected <- data$year == year
-    1000 * sum(data$catch_n[selected]) / sum(data$hooks[selected])
+    # Nominal CPUE always uses the reported hooks.
+    1000 * sum(data$catch_n[selected]) / sum(data$hooks[selected] / creep_factor[selected])
   }, numeric(1))
   index <- predicted / predicted[1]
   year_score <- max(abs(tapply(stats::fitted(fit), data$year, sum) / annual_catch - 1))
@@ -157,6 +165,13 @@ cpue_public <- function(sets, stratum_effect = TRUE, min_hooks = 0) {
          "Released zero counts are retained; absent or suppressed source values are not zero catch.",
          "An effort filter can require additive-model predictions for omitted year–stratum cells.",
          "This demonstration supplies no confidence intervals or official assessment advice.")))
+  if (effort_creep > 0) {
+    result$effort_creep_per_year <- effort_creep
+    result$effort_creep_reference_year <- years[1]
+    result$effective_effort <- "Reported hooks x (1 + effort creep)^(year - reference year)"
+    result$limitations <- c(result$limitations, list(paste0(
+      "The ", 100 * effort_creep, "% a year effort creep is an assumed value, not an estimate.")))
+  }
   if (seasonal) {
     result$quarter_score_residual <- quarter_score
     first_grid <- grid[grid$year == years[1], ]
@@ -170,9 +185,9 @@ cpue_public <- function(sets, stratum_effect = TRUE, min_hooks = 0) {
   result
 }
 
-cpue <- function(sets, vessel_effect = TRUE, min_hooks = 0, stratum_effect = TRUE) {
+cpue <- function(sets, vessel_effect = TRUE, min_hooks = 0, stratum_effect = TRUE, effort_creep = 0) {
   check_sets(sets)
-  if (!is.null(sets[[1]]$stratum)) return(cpue_public(sets, stratum_effect, min_hooks))
+  if (!is.null(sets[[1]]$stratum)) return(cpue_public(sets, stratum_effect, min_hooks, effort_creep))
   rows <- Filter(function(row) row$hooks >= min_hooks, sets)
   check_sets(rows)
   years <- sort(unique(rows_values(rows, "year")))
