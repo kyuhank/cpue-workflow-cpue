@@ -4,7 +4,7 @@ Use recorded SQLite queries to select the fixed CPUE support and annual catches.
 
 **Path:** SQLite snapshot → recorded SQL → CPUE rows and annual catches.
 
-**Inputs:** `runs/database/snapshot.sqlite`, [`extract.sql`](https://github.com/kyuhank/fisheries-workflow-demo/blob/0182140326a748a5eae848e9a1e7e568d65bc337/workflow/extract.sql) and [`extract-catch.sql`](https://github.com/kyuhank/fisheries-workflow-demo/blob/0182140326a748a5eae848e9a1e7e568d65bc337/workflow/extract-catch.sql).
+**Inputs:** `runs/database/snapshot.sqlite`, [`extract.sql`](https://github.com/kyuhank/cpue-workflow-demo/blob/0182140326a748a5eae848e9a1e7e568d65bc337/workflow/extract.sql) and [`extract-catch.sql`](https://github.com/kyuhank/cpue-workflow-demo/blob/0182140326a748a5eae848e9a1e7e568d65bc337/workflow/extract-catch.sql).
 
 **From:** [Prepare and load (`database`)](../database/README.md).
 
@@ -22,4 +22,4 @@ make run JOB=extract CONTEXT=/absolute/context.json OUT=/absolute/result
 library and writes `response.json` with `result` and `effects`. See the
 [job guide](../README.md) for context fields, runtime selection and saved-result rendering.
 
-[Saved report](https://kyuhank.github.io/fisheries-workflow-demo/example/extract/report.html) · [Run record](https://kyuhank.github.io/fisheries-workflow-demo/example/extract/record.json)
+[Saved report](https://kyuhank.github.io/cpue-workflow-demo/example/extract/report.html) · [Run record](https://kyuhank.github.io/cpue-workflow-demo/example/extract/record.json)

@@ -37,7 +37,7 @@ the adapter interface; use recorded upstream outputs for an actual workflow.
 These aggregate indices describe the selected fleet and released strata. The example
 supplies no confidence intervals or official stock assessment advice.
 
-The code originated in `kyuhank/fisheries-workflow-demo` commit
+The code originated in `kyuhank/cpue-workflow-demo` commit
 `b6dc067d5346d3809edf0ad66a0f6c7e7d07ce93`; this version adds the public-data
 method and retains the synthetic year/vessel Poisson example.
 [SOURCE.json](SOURCE.json) records that origin and the current library checksum.
