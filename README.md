@@ -1,43 +1,68 @@
-# Fisheries workflow: CPUE
+# Traceable CPUE Workflow: CPUE jobs
 
-This repository owns 8 of the 22 demonstration jobs: submission, quality check,
-database preparation, extraction, two CPUE analyses, comparison and reporting.
-The coordinator loads an exact commit and preserves the source bytes used.
+R code for 8 of the 22 jobs in the
+[Traceable CPUE Workflow](https://github.com/kyuhank/cpue-workflow-demo): data
+submission, quality check, database, extract, CPUE analyses A and B, their
+comparison and the CPUE report. The coordinator runs each job from a fixed
+commit of this repository. The two indices feed the
+[assessment jobs](https://github.com/kyuhank/cpue-workflow-assessment), whose
+fits feed the [MSE jobs](https://github.com/kyuhank/cpue-workflow-mse).
 
-The public example uses WCPFC longline catch and effort records for the reported
-FJ fleet. Each record combines a year, five-degree cell and quarter. Vessel
-identifiers are unavailable; the legacy `set_id` field identifies an aggregate
-source row. The prepared profile covers six strata in 2000–2022: the initial
-snapshot ends in 2021, and the update adds 2022.
+## Method
 
-[R/cpue.R](R/cpue.R) contains the calculations. Analysis A fits a quasipoisson
-GLM with year and cell–quarter effects; B fits year and quarter effects and assumes
-effort creep of 1% a year (hooks in year y count as 1.01^(y − first year) hooks). Both use a log
-link and `log(hooks / 1000)` as an effort offset. Predictions at 1000 hooks are
-averaged over the same strata with equal weights in every year, then divided by
-the first-year prediction. Outputs preserve nominal CPUE, standardised CPUE,
-the prediction grid, weights and model checks. Quarter effects partly confound
-spatial differences on this support. Released zeros are retained when
-supplied. An effort filter fails if it removes an entire year or stratum.
+The data are released WCPFC aggregates for the Fiji longline fleet: one record
+per year, 5° cell and quarter, 2000–2022. Vessels are not identified; `set_id`
+names an aggregate record, not a fishing set.
 
-Run a supplied context with host R (jsonlite), Make and Docker:
+Both analyses fit a quasipoisson GLM with a log link and `log(hooks / 1000)` as
+an offset.
+
+- A: year and cell–quarter effects.
+- B: year and quarter effects, with an assumed effort creep of 1% a year (a hook
+  in year y counts as 1.01^(y − first year) hooks of the first year).
+
+Predictions at 1000 hooks are averaged over the six strata with equal weights in
+every year and divided by the first-year value. Released zero catches are kept.
+An effort filter that removes a whole year or stratum stops the job.
+
+The indices describe the selected fleet and strata, not the whole stock. There
+are no confidence intervals and no stock advice.
+
+## Run a job
+
+You need R with `jsonlite`, Make and Docker on the host; the pinned image in
+`runtime.json` holds the rest.
 
 ```sh
-make runtime JOB=cpue_a
-make run JOB=cpue_a CONTEXT="$PWD/examples/context.json" OUT=/absolute/new-result
+make runtime JOB=cpue_a     # show the image the job uses
+make run JOB=cpue_a CONTEXT="$PWD/examples/context.json" OUT=/absolute/new-folder
+make test                   # adapter and report checks, no Docker needed
 ```
 
-The repository's Makefile launches the job in its selected image. Numerical code is
-in [R/cpue.R](R/cpue.R) and [jobs/](jobs/README.md). `response.json` contains the
-result and declared workflow effects; runtime and execution JSON files identify
-the image and software actually used. See the [job guide](jobs/README.md) for
-input fields and rendering saved results. The small synthetic example illustrates
-the adapter interface; use recorded upstream outputs for an actual workflow.
+`examples/context.json` is a small synthetic input that shows the interface. In
+the workflow the coordinator writes the context from saved upstream results. See
+the [job guide](jobs/README.md) for the context fields and for rendering a report
+from a saved result.
 
-These aggregate indices describe the selected fleet and released strata. The example
-supplies no confidence intervals or official stock assessment advice.
+## Layout
 
-The code originated in `kyuhank/cpue-workflow-demo` commit
+| Path | Holds |
+| --- | --- |
+| `R/cpue.R` | the calculations |
+| `R/common.R` | input checks and small helpers |
+| `jobs/<job>/` | `run.R`, which defines `calculate(context)`, and a short guide |
+| `R/adapter.R`, `R/runtime.R`, `scripts/` | reading the context, choosing the image, running in Docker |
+| `R/render.R`, `reports/`, `jobs/cpue_report/report.qmd` | report pages from saved results |
+| `tests/` | checks of the adapter and the report code |
+| `runtime.json` | the pinned image |
+| `SOURCE.json` | where the library code came from, and its checksum |
+
+`R/common.R`, `R/adapter.R`, `R/runtime.R`, `R/render.R`, `scripts/`, `tests/`
+and `Makefile` are the same in the three analysis repositories. Change them
+together.
+
+The code started in `kyuhank/cpue-workflow-demo` at commit
 `b6dc067d5346d3809edf0ad66a0f6c7e7d07ce93`; this version adds the public-data
-method and retains the synthetic year/vessel Poisson example.
-[SOURCE.json](SOURCE.json) records that origin and the current library checksum.
+method and keeps the synthetic year–vessel Poisson example.
+
+MIT licence.
