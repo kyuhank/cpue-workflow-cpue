@@ -8,7 +8,7 @@ Estimate the alternative annual CPUE index with a year-and-quarter quasipoisson 
 
 **From:** [Extract data (`extract`)](../extract/README.md).
 
-**Settings:** Effort creep fixed at 0.01 per year (`{"effort_creep": 0.01}`).
+**Settings:** Effort creep from the workflow setting `effort_creep_b` (0.01 per year by default; `{"effort_creep": 0.01}`).
 
 Effort creep stands for the gradual rise in fishing power per hook: reported hooks in year y are multiplied by 1.01^(y − first year) before fitting, so B falls about 1% a year faster than an index without creep. Use the same log(hooks / 1000) offset (on effective hooks), prediction support and first-year normalisation as A, with quarter effects instead of cell–quarter effects. Quarter effects partly confound spatial differences on this support. Saved output includes nominal fish per 1,000 reported hooks and standardised fish per 1,000 effective hooks. Synthetic fixtures retain the year-only Poisson example.
 
